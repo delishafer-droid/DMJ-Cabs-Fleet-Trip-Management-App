@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>DMJ Cabs Ledger</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#14171C" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Access code gate -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-mark">DMJ</div>
+    <h1>DMJ Cabs</h1>
+    <p>Enter your team's access code to open the ledger.</p>
+    <input id="gateInput" type="password" placeholder="Access code" />
+    <div id="gateError" class="gate-error"></div>
+    <button id="gateSubmit">Unlock</button>
+    <p class="gate-hint">Also asking: where is this running? Set the server address once below.</p>
+    <input id="gateServer" type="text" placeholder="https://your-server-address" />
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">DMJ</span> DMJ Cabs</div>
+    <button id="refreshBtn" class="icon-btn" title="Refresh">&#8635;</button>
+  </header>
+
+  <main id="views">
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="cluster">
+        <div class="gauge">
+          <div class="gauge-label">Income</div>
+          <div class="gauge-value" id="statIncome">0</div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label">Expense</div>
+          <div class="gauge-value" id="statExpense">0</div>
+        </div>
+        <div class="gauge gauge-accent">
+          <div class="gauge-label">Profit</div>
+          <div class="gauge-value" id="statProfit">0</div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label">Margin</div>
+          <div class="gauge-value" id="statMargin">0%</div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label">Fuel cost</div>
+          <div class="gauge-value" id="statFuel">0</div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label">KM run</div>
+          <div class="gauge-value" id="statKM">0</div>
+        </div>
+      </div>
+      <h2 class="section-title">Recent trips</h2>
+      <div id="recentTrips" class="list"></div>
+    </section>
+
+    <!-- TRIPS -->
+    <section id="view-trips" class="view">
+      <h2 class="section-title">Log a trip</h2>
+      <form id="tripForm" class="form">
+        <label>Date <input type="date" name="Date" required></label>
+        <label>Client
+          <select name="ClientID" id="tripClientSelect" required></select>
+        </label>
+        <label>Driver
+          <select name="DriverID" id="tripDriverSelect" required></select>
+        </label>
+        <label>Car / vehicle label <input type="text" name="CarLabel" placeholder="e.g. Swift - TN09AB1234"></label>
+        <div class="row">
+          <label>Start KM <input type="number" name="StartKM" required></label>
+          <label>End KM <input type="number" name="EndKM" required></label>
+        </div>
+        <div class="row">
+          <label>Income <input type="number" step="0.01" name="Income" required></label>
+          <label>Fuel cost <input type="number" step="0.01" name="FuelCost"></label>
+        </div>
+        <div class="row">
+          <label>Driver expense <input type="number" step="0.01" name="DriverExpense"></label>
+          <label>Other expense <input type="number" step="0.01" name="OtherExpense"></label>
+        </div>
+        <label>Notes <input type="text" name="Notes"></label>
+        <button type="submit">Save trip</button>
+      </form>
+      <h2 class="section-title">All trips</h2>
+      <div id="tripsList" class="list"></div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section id="view-clients" class="view">
+      <h2 class="section-title">Add client</h2>
+      <form id="clientForm" class="form">
+        <label>Name <input type="text" name="Name" required></label>
+        <label>Phone <input type="text" name="Phone"></label>
+        <label>Email <input type="email" name="Email"></label>
+        <label>Address <input type="text" name="Address"></label>
+        <label>Notes <input type="text" name="Notes"></label>
+        <button type="submit">Save client</button>
+      </form>
+      <h2 class="section-title">All clients</h2>
+      <div id="clientsList" class="list"></div>
+    </section>
+
+    <!-- DRIVERS -->
+    <section id="view-drivers" class="view">
+      <h2 class="section-title">Add driver</h2>
+      <form id="driverForm" class="form">
+        <label>Name <input type="text" name="Name" required></label>
+        <label>Phone <input type="text" name="Phone"></label>
+        <label>License no. <input type="text" name="License"></label>
+        <label>Pay type
+          <select name="PayType">
+            <option value="Per trip">Per trip</option>
+            <option value="Daily">Daily</option>
+            <option value="Monthly salary">Monthly salary</option>
+          </select>
+        </label>
+        <label>Base amount <input type="number" step="0.01" name="BaseAmount"></label>
+        <label>Notes <input type="text" name="Notes"></label>
+        <button type="submit">Save driver</button>
+      </form>
+      <h2 class="section-title">All drivers</h2>
+      <div id="driversList" class="list"></div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section id="view-expenses" class="view">
+      <h2 class="section-title">Add business expense</h2>
+      <form id="expenseForm" class="form">
+        <label>Date <input type="date" name="Date" required></label>
+        <label>Category
+          <select name="Category">
+            <option>Maintenance</option>
+            <option>Insurance</option>
+            <option>Permit / RTO</option>
+            <option>Cleaning</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Description <input type="text" name="Description"></label>
+        <label>Amount <input type="number" step="0.01" name="Amount" required></label>
+        <button type="submit">Save expense</button>
+      </form>
+      <h2 class="section-title">All expenses</h2>
+      <div id="expensesList" class="list"></div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="dashboard"><span>&#9673;</span>Dashboard</button>
+    <button class="tab" data-view="trips"><span>&#128663;</span>Trips</button>
+    <button class="tab" data-view="clients"><span>&#128100;</span>Clients</button>
+    <button class="tab" data-view="drivers"><span>&#128188;</span>Drivers</button>
+    <button class="tab" data-view="expenses"><span>&#128176;</span>Expenses</button>
+  </nav>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
